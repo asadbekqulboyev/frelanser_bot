@@ -1,0 +1,26 @@
+# Node modules
+node_modules/
+
+# Muhit o'zgaruvchilari (MAXFIY!)
+.env
+.env.local
+.env.production
+
+# Log fayllar
+*.log
+logs/
+
+# Vaqtinchalik fayllar
+*.tmp
+.DS_Store
+Thumbs.db
+
+# IDE sozlamalari
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build fayllar
+dist/
+build/
