@@ -1,6 +1,8 @@
 require("dotenv").config();
-const { Telegraf } = require("telegraf");
+
+const { Telegraf, session } = require("telegraf");
 const mongoose = require("mongoose");
+
 const startRegister = require("./handlers/register");
 const testModels = require("./handlers/testModels");
 const jobsHandler = require("./handlers/jobs");
@@ -13,20 +15,23 @@ const adminHandler = require("./handlers/admin");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
+// ⭐ RASMIY SESSION — JSON KERAK EMAS
+bot.use(session());
+
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB ulandi"))
   .catch((err) => console.log("MongoDB xato:", err));
 
-startRegister(bot); // startRegister handler qo'shildi
-testModels(bot); // Testmode handler qo'shildi
-jobsHandler(bot); // Jobs handler qo'shildi
-freelancerHandler(bot); // Freelancer handler qo'shildi
-clientHandler(bot); // Client handler qo'shildi
-messagesHandler(bot); // messagesHandler hendler qo'shildi
-completedHandler(bot); //completedHandler hendler qo'shildi
-profileHandler(bot); // profileHandler
-adminHandler(bot); // Admin handler qo'shildi
+startRegister(bot);
+testModels(bot);
+jobsHandler(bot);
+freelancerHandler(bot);
+clientHandler(bot);
+messagesHandler(bot);
+completedHandler(bot);
+profileHandler(bot);
+adminHandler(bot);
 
 bot.launch();
 console.log("Bot ishga tushdi!");

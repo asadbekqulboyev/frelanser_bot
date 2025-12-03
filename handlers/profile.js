@@ -28,11 +28,8 @@ const fieldNames = {
 const profileSessions = new Map(); // userId -> { step, field, currentMsgId }
 
 const profileHandler = (bot) => {
-  // Profilni ko'rish
   bot.hears("👤 Profil", async (ctx) => {
     const userId = ctx.from.id;
-
-    // Rate limiting
     const rateCheck = checkRateLimit(userId, 10, 60000);
     if (!rateCheck.allowed) {
       return ctx.reply(
@@ -40,19 +37,12 @@ const profileHandler = (bot) => {
           `Iltimos, ${rateCheck.retryAfter} soniyadan keyin urinib ko'ring.`
       );
     }
-
-    // Foydalanuvchi ro'yxatdan o'tganligini tekshirish
     const user = await User.findOne({ userId });
     if (!user) {
       return ctx.reply("❌ Avval ro'yxatdan o'tishingiz kerak. /start");
     }
-
-    // Profil matnini olish
     const profileText = user.getProfileText();
-
-    // Statistikani qo'shish
     let statsText = "";
-
     if (user.role === "freelancer") {
       const totalJobs = await Job.countDocuments({ freelancerId: userId });
       const completedJobs = await Job.countDocuments({
@@ -85,12 +75,11 @@ const profileHandler = (bot) => {
         `🟢 Faol: ${activeJobs}\n` +
         `✅ Tugallangan: ${completedJobs}`;
     }
-
     await ctx.reply(
       `${profileText}${statsText}\n\n` +
         "⚙️ Profilni tahrirlash uchun quyidagi tugmalardan foydalaning:",
       {
-        parse_mode: "Markdown",
+        parse_mode: "MarkdownV2",
         reply_markup: {
           inline_keyboard: [
             [
@@ -126,8 +115,6 @@ const profileHandler = (bot) => {
       }
     );
   });
-
-  // Maydonni tahrirlash
   bot.action(/edit_(\w+)/, async (ctx) => {
     await ctx.answerCbQuery();
     const userId = ctx.from.id;
@@ -176,14 +163,14 @@ const profileHandler = (bot) => {
     const msg = await ctx.reply(prompt, keyboard || {});
     profileSessions.get(userId).currentMsgId = msg.message_id;
   });
-
-  // Matn kiritish - profil tahrirlash jarayonida
   bot.on("text", async (ctx) => {
     const userId = ctx.from.id;
     const text = ctx.message.text.trim();
     const session = profileSessions.get(userId);
 
-    if (!session || session.step !== "editing") return;
+    if (!session || session.step !== "editing") {
+      return next();
+    }
 
     // Rate limiting
     const rateCheck = checkRateLimit(userId, 5, 60000);
@@ -224,7 +211,7 @@ const profileHandler = (bot) => {
       await ctx.reply(
         `✅ ${fieldNames[field] || field} muvaffaqiyatli yangilandi!\n\n` +
           `${profileText}`,
-        { parse_mode: "Markdown" }
+        { parse_mode: "MarkdownV2" }
       );
     } catch (error) {
       console.error("Profilni yangilash xatosi:", error);
@@ -232,8 +219,6 @@ const profileHandler = (bot) => {
       profileSessions.delete(userId);
     }
   });
-
-  // Kontakt orqali telefon raqamini qabul qilish
   bot.on("contact", async (ctx) => {
     const userId = ctx.from.id;
     const session = profileSessions.get(userId);
@@ -265,7 +250,7 @@ const profileHandler = (bot) => {
 
       await ctx.reply(
         `✅ Telefon raqam muvaffaqiyatli yangiladi!\n\n` + `${profileText}`,
-        { parse_mode: "Markdown" }
+        { parse_mode: "MarkdownV2" }
       );
     } catch (error) {
       console.error("Telefonni yangilash xatosi:", error);
@@ -273,8 +258,6 @@ const profileHandler = (bot) => {
       profileSessions.delete(userId);
     }
   });
-
-  // Profilni yopish
   bot.action("close_profile", async (ctx) => {
     await ctx.answerCbQuery();
     const userId = ctx.from.id;
@@ -289,8 +272,6 @@ const profileHandler = (bot) => {
 
     await ctx.reply("✅ Profil yopildi.", menu);
   });
-
-  // Balansni ko'rish
   bot.hears("💰 Balans", async (ctx) => {
     const userId = ctx.from.id;
 
@@ -315,11 +296,9 @@ const profileHandler = (bot) => {
         `💳 Hisob: 0 UZS\n\n` +
         `📥 To'lov qilish uchun /deposit yozing\n` +
         `📤 Yechib olish uchun /withdraw yozing`,
-      { parse_mode: "Markdown" }
+      { parse_mode: "MarkdownV2" }
     );
   });
-
-  // Deposit (to'lov qilish)
   bot.command("deposit", async (ctx) => {
     const userId = ctx.from.id;
 
@@ -336,11 +315,9 @@ const profileHandler = (bot) => {
       `💳 *To'lov qilish*\n\n` +
         `Hozircha to'lov tizimi mavjud emas.\n` +
         `To'lov qilish uchun administratorga murojaat qiling.`,
-      { parse_mode: "Markdown" }
+      { parse_mode: "MarkdownV2" }
     );
   });
-
-  // Withdraw (yechib olish)
   bot.command("withdraw", async (ctx) => {
     const userId = ctx.from.id;
 
@@ -357,31 +334,9 @@ const profileHandler = (bot) => {
       `📤 *Hisobdan yechib olish*\n\n` +
         `Hozircha yechib olish imkoniyati mavjud emas.\n` +
         `Yechib olish uchun administratorga murojaat qiling.`,
-      { parse_mode: "Markdown" }
+      { parse_mode: "MarkdownV2" }
     );
   });
 };
 
 module.exports = profileHandler;
-// handlers/profile.js - MINIMAL VERSIYA
-// const User = require("../db/User");
-
-// module.exports = function profileHandler(bot) {
-//   bot.hears("👤 Profil", async (ctx) => {
-//     await ctx.reply("Bu profil bo‘limi!");
-//   });
-
-//   bot.hears("💰 Balans", async (ctx) => {
-//     await ctx.reply("Bu balans bo‘limi!");
-//   });
-
-//   bot.hears("📊 Statistika", async (ctx) => {
-//     await ctx.reply("Bu statistika bo‘limi!");
-//   });
-
-//   bot.hears("⚙️ Sozlamalar", async (ctx) => {
-//     await ctx.reply("Bu sozlamalar bo‘limi!");
-//   });
-
-//   console.log("profileHandler ishga tushdi!");
-// };

@@ -5,10 +5,8 @@ const Application = require("../db/Application");
 const Message = require("../db/Message");
 const Payment = require("../db/Payment");
 const Review = require("../db/Review");
-
 const { Markup } = require("telegraf");
 const { mainMenuFreelancer, mainMenuClient } = require("../utils/keyboards");
-
 const testModelsHandler = (bot) => {
   // Test komandasi - faqat admin uchun
   bot.command("testmodels", async (ctx) => {

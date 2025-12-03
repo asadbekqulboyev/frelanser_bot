@@ -32,7 +32,7 @@ const userSchema = new mongoose.Schema({
 // Profil matnini yaratish metodi (xavfsiz, Markdown escape qilingan)
 userSchema.methods.getProfileText = function () {
   const esc = escapeMarkdownV2;
-  
+
   if (this.role === "client") {
     return (
       `👔 *Ish beruvchi*\n\n` +
@@ -52,10 +52,14 @@ userSchema.methods.getProfileText = function () {
     `💰 Narx: ${esc(this.priceRange || "Ko'rsatilmagan")}\n` +
     `🔎 Maqsad: ${esc(this.goal || "Ko'rsatilmagan")}\n` +
     `📝 Tajriba: ${esc(this.experience || "Ko'rsatilmagan")}\n\n` +
-    `⭐️ Reyting: ${this.rating.toFixed(1)}/5\\.0 \\(${this.reviews} baho\\)\n` +
+    `⭐️ Reyting: ${this.rating.toFixed(1)}/5\\.0 \\(${
+      this.reviews
+    } baho\\)\n` +
     `✅ Tugallangan ishlar: ${this.completedJobs}\n\n` +
     `📞 Aloqa: ${esc(this.phone)}\n` +
-    `🇺🇿 Telegram: @${esc(this.username || "username yo'q")}`
+    `🇺🇿 Telegram: ${
+      this.username ? "@" + esc(this.username) : "username mavjud emas"
+    }`
   );
 };
 

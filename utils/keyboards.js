@@ -11,7 +11,7 @@ const roleKeyboard = Markup.inlineKeyboard([
 // 2. Kasblar ro'yxati (2 ustunda - ko'proq sig'adi)
 const categoryKeyboard = () => {
   const buttons = categories.map((cat) =>
-    Markup.button.callback(cat, `cat_${encodeURIComponent(cat)}`)
+    Markup.button.callback(cat, `cat_${i}`)
   );
 
   // 2 ustunli qilish

@@ -1,6 +1,4 @@
 // utils/security.js — XAVFSIZLIK FUNKTSIYALARI
-
-// Rate limiting: har bir foydalanuvchi uchun so'rovlar soni
 const rateLimitMap = new Map(); // userId -> { count, lastReset }
 
 /**
@@ -22,13 +20,7 @@ function cleanupRateLimitMap(maxIdleMs = 60 * 60 * 1000) {
     }
   }
 }
-
-// Har 10 daqiqada rateLimitMap'ni tozalash
 setInterval(() => cleanupRateLimitMap(), 10 * 60 * 1000);
-
-/**
- * Rate limiting: 1 daqiqada max 10 ta so'rov
- */
 function checkRateLimit(userId, limit = 10, windowMs = 60000) {
   const now = Date.now();
   const userData = rateLimitMap.get(userId);
@@ -37,14 +29,10 @@ function checkRateLimit(userId, limit = 10, windowMs = 60000) {
     rateLimitMap.set(userId, { count: 1, lastReset: now });
     return { allowed: true, remaining: limit - 1 };
   }
-
-  // Agar vaqt oynasi o'tgan bo'lsa - reset
   if (now - userData.lastReset > windowMs) {
     rateLimitMap.set(userId, { count: 1, lastReset: now });
     return { allowed: true, remaining: limit - 1 };
   }
-
-  // Limitni tekshirish
   if (userData.count >= limit) {
     return { 
       allowed: false, 
@@ -56,7 +44,6 @@ function checkRateLimit(userId, limit = 10, windowMs = 60000) {
   userData.count++;
   return { allowed: true, remaining: limit - userData.count };
 }
-
 /**
  * Input sanitization: XSS va injection oldini olish
  */
